@@ -37,3 +37,12 @@ export const calculateFootprint = (input, signal) =>
     body: JSON.stringify(input),
     signal,
   })
+
+// Parses a pasted parts list with Claude. The user's own Anthropic key travels
+// in a header for this one request; the server never stores it.
+export const parsePartsList = (text, apiKey) =>
+  request('/parse-parts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-anthropic-api-key': apiKey },
+    body: JSON.stringify({ text }),
+  })

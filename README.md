@@ -75,6 +75,7 @@ Open http://localhost:5173. The API is at http://localhost:5000/api/health.
 | DELETE | `/api/parts/:id` | Delete a part |
 | POST | `/api/bom/calculate` | Totals for a bill of materials (see below) |
 | POST | `/api/footprint/calculate` | Convert blocks / grid units / real-world sizes (see below) |
+| POST | `/api/parse-parts` | Turn a pasted parts list into catalog parts + quantities using Claude (see below) |
 
 ### Calculate a bill of materials
 
@@ -128,6 +129,21 @@ npm test --prefix server
 ```
 Covers the BOM math and validation. No database needed.
 
+## AI parts-list import (bring your own key)
+
+On the Build page, the **Import a parts list (AI)** panel turns free text such as
+"4 full beams, a dozen connector cubes and 2 risers" into catalog parts and quantities, then adds them to your build.
+
+- **You supply your own Anthropic API key** (create one at https://console.anthropic.com/settings/keys). There is deliberately no server-side key, so nobody can spend someone else's credits.
+- The key is typed into the page and kept in the browser's `sessionStorage` only (gone when the tab closes, never in `localStorage`). It is sent to this app's server in an `x-anthropic-api-key` header for each request, forwarded to Anthropic, and never stored, logged or echoed back.
+- Uses a small, cheap model (`claude-haiku-5-5` by default). Override with `ANTHROPIC_MODEL` in `server/.env`.
+- The model must answer through a forced tool call whose part names are limited to your catalog. The server then re-validates everything: unknown names, bad quantities and anything odd go to a "couldn't match" list instead of your build. The pasted text is treated as data, not instructions.
+- Limits: 5000 characters per request.
+
+`POST /api/parse-parts` with header `x-anthropic-api-key` and body `{ "text": "4 full beams, 12 connector cubes" }` returns
+`{ "items": [{ "partId", "name", "quantity", "sourceText" }], "unmatched": [{ "text", "reason" }], "model" }`.
+Errors: 401 missing/rejected key, 402 no credit, 403 denied by Anthropic, 429 rate limited, 502 upstream problem.
+
 ## Saved builds
 The current build and price per kg are saved in the browser's `localStorage`, so they survive a refresh but only exist in that browser. Saving builds to MongoDB (so they follow you between devices, and can be shared) is planned; the only client code that would change is `client/src/hooks/useLocalStorage.js`.
 
@@ -136,5 +152,5 @@ The current build and price per kg are saved in the browser's `localStorage`, so
 - ~~Footprint calculator (blocks / grid units / real-world sizes)~~ (done)
 - Save builds to MongoDB
 - Space/footprint calculator
-- AI parts-list parser (Claude API)
+- ~~AI parts-list parser (Claude API, bring your own key)~~ (done)
 - Later: 3D build planner

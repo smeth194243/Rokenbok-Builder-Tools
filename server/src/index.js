@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import partsRouter from './routes/parts.js';
 import bomRouter from './routes/bom.js';
 import footprintRouter from './routes/footprint.js';
+import parserRouter from './routes/parser.js';
 import { errorHandler } from './middleware/errors.js';
 
 const PORT = process.env.PORT || 5000;
@@ -26,6 +27,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/parts', partsRouter);
 app.use('/api/bom', bomRouter);
 app.use('/api/footprint', footprintRouter);
+app.use('/api/parse-parts', parserRouter);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 

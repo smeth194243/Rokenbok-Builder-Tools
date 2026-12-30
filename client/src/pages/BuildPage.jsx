@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { calculateBom, getParts } from '../api'
 import BomPanel, { MAX_QTY } from '../components/BomPanel'
+import ImportPanel from '../components/ImportPanel'
 import PartsCatalog from '../components/PartsCatalog'
 import Totals from '../components/Totals'
 import { useLocalStorage } from '../hooks/useLocalStorage'
@@ -67,6 +68,14 @@ export default function BuildPage() {
 
   const addPart = (id) => setBom((b) => ({ ...b, [id]: Math.min((b[id] ?? 0) + 1, MAX_QTY) }))
 
+  // Used by the AI importer: adds to whatever is already in the build.
+  const addItems = (items) =>
+    setBom((b) => {
+      const next = { ...b }
+      for (const { partId, quantity } of items) next[partId] = Math.min((next[partId] ?? 0) + quantity, MAX_QTY)
+      return next
+    })
+
   const setQuantity = (id, raw) => {
     const n = Math.floor(Number(raw))
     const quantity = Number.isFinite(n) ? Math.min(Math.max(n, 1), MAX_QTY) : 1
@@ -90,6 +99,7 @@ export default function BuildPage() {
         <div className="columns">
           <PartsCatalog parts={parts} bom={bom} onAdd={addPart} />
           <div className="right">
+            <ImportPanel onAdd={addItems} />
             <BomPanel
               rows={rows}
               lineById={lineById}
