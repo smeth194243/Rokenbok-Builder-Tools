@@ -1,16 +1,30 @@
 # Rokenbok Tools
 
-Planning tools for people 3D-printing their own Rokenbok parts: a parts database you can edit, a bill-of-materials builder with filament and cost estimates, and a footprint calculator.
+Planning tools for people 3D-printing their own Rokenbok parts. Work out how much filament, time and money a build will take, how much floor space it needs, and keep your own parts database, all in one place.
 
 **New to Rokenbok?** &#9654; [What is Rokenbok? (YouTube)](https://www.youtube.com/watch?v=BdCk732aOdU)
 
-**Stack:** React (Vite) · Node.js / Express · MongoDB (Mongoose)
+**Stack:** React 19 (Vite, react-router) · Node.js / Express · MongoDB (Mongoose) · Claude API (optional, bring your own key)
 
-> Status: weekend project, work in progress. The app has a bill-of-materials builder (filament, print time, cost, spool usage), a footprint calculator, and a parts manager, each on its own page, backed by a REST API.
+![Build planner: parts catalog, bill of materials and totals](docs/screenshots/build-planner.png)
 
-## What is Rokenbok?
+## Why this exists
 
-Rokenbok is a grid-based construction toy system that is no longer in production. Its plastic beams are getting brittle with age, so many hobbyists 3D-print replacement and extra parts, and big builds take up a lot of floor space, which makes planning hard. This app helps with both. For a quick introduction to the toy itself, watch [What is Rokenbok?](https://www.youtube.com/watch?v=BdCk732aOdU) (the same link appears under the title in the app).
+Rokenbok is a grid-based construction toy that is no longer in production. Its plastic beams are getting brittle with age, so many hobbyists 3D-print replacement and extra parts, and big builds take a lot of filament, print time and floor space, which makes planning hard. For a quick introduction to the toy itself, watch [What is Rokenbok?](https://www.youtube.com/watch?v=BdCk732aOdU) (the same link appears under the title in the app).
+
+## Features
+
+- **Build planner**: pick parts from a searchable, filterable catalog to build a bill of materials with filament grams, print time, cost (per line and total) and how much of a spool you will use.
+- **AI parts-list import**: paste a plain-text list ("4 full beams, a dozen connector cubes…") and Claude turns it into catalog parts and quantities. Uses your own Anthropic API key, which is never stored ([details](#ai-parts-list-import-bring-your-own-key)).
+- **Footprint calculator**: convert between blocks, grid units and real-world sizes in either direction, so you can see how big a build is or what fits in the space you have.
+- **Parts manager**: add, edit and delete parts in the UI; dimensions are derived from the grid size.
+- **REST API** behind all of it, with server-side math and a `node:test` suite.
+
+| Footprint calculator | Parts manager |
+| --- | --- |
+| ![Footprint calculator](docs/screenshots/footprint.png) | ![Parts manager](docs/screenshots/parts.png) |
+
+> Status: weekend project, work in progress. See the [roadmap](#roadmap).
 
 ## Project layout
 
@@ -127,7 +141,7 @@ Parts can be added, edited and deleted on the **Parts** page of the app. Starter
 ```
 npm test --prefix server
 ```
-Covers the BOM math and validation. No database needed.
+Covers the BOM and footprint math, the AI parser (with a fake Anthropic, so no key or network is needed) and its HTTP route. No database needed.
 
 ## AI parts-list import (bring your own key)
 
@@ -148,9 +162,10 @@ Errors: 401 missing/rejected key, 402 no credit, 403 denied by Anthropic, 429 ra
 The current build and price per kg are saved in the browser's `localStorage`, so they survive a refresh but only exist in that browser. Saving builds to MongoDB (so they follow you between devices, and can be shared) is planned; the only client code that would change is `client/src/hooks/useLocalStorage.js`.
 
 ## Roadmap
-- ~~Bill of materials builder with filament cost totals~~ (done)
-- ~~Footprint calculator (blocks / grid units / real-world sizes)~~ (done)
-- Save builds to MongoDB
-- Space/footprint calculator
-- ~~AI parts-list parser (Claude API, bring your own key)~~ (done)
-- Later: 3D build planner
+- [x] Bill of materials builder with filament, time and cost totals
+- [x] Footprint calculator (blocks / grid units / real-world sizes)
+- [x] Parts manager (add / edit / delete)
+- [x] AI parts-list import (Claude API, bring your own key)
+- [ ] Save builds to MongoDB
+- [ ] Data model for 3D: real plate thickness, connector/snap info, covered vs measured size
+- [ ] 3D build planner
